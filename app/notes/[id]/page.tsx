@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import {
   dehydrate,
   HydrationBoundary,
@@ -12,6 +13,39 @@ interface NoteDetailsProps {
     id: string;
   }>;
 }
+
+export async function generateMetadata({
+  params,
+}: NoteDetailsProps): Promise<Metadata> {
+  const { id } = await params;
+
+  const note = await fetchNoteById(id);
+
+  const title = `${note.title} | NoteHub`;
+  const description =
+    note.content.length > 150
+      ? `${note.content.slice(0, 147)}...`
+      : note.content;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `https://notehub.com/notes/${id}`,
+      images: [
+        {
+          url: "https://ac.goit.global/fullstack/react/notehub-og-meta.jpg",
+          width: 1200,
+          height: 630,
+          alt: `${note.title} | NoteHub`,
+        },
+      ],
+    },
+  };
+}
+
 export default async function NoteDetailsPage({ params }: NoteDetailsProps) {
   const { id } = await params;
 
